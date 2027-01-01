@@ -1,6 +1,15 @@
 from fitparse import FitFile
 import sys
 
+def format_duration(seconds):
+    if isinstance(seconds, (float, int)):
+        minutes = int(seconds) // 60
+        seconds = int(seconds) % 60
+        return f"{minutes}m {seconds:.02f}s"
+    else:
+        print("Argument is not a float or integer value")
+        
+
 activity = FitFile("data/activity.fit")
 
 timestamps = []
@@ -39,6 +48,9 @@ unknown_time = 0
 
 max_gap = 10
 
+low_threshold = 120
+mod_threshold = 160
+
 for i in range(len(intervals)):
     if intervals[i] > max_gap:
         unknown_time += intervals[i]
@@ -72,3 +84,11 @@ else:
 
 coverage = total_time_classified / total_time
 coverage_percentage = coverage * 100
+
+print("====== Run Analyzer ======\n")
+print("Activity Summary")
+print(f"Total Elapsed Time: {format_duration(total_time)}")
+print(f"Classified Time: {format_duration(total_time_classified)}")
+print(f"Unclassified Time: {format_duration(unknown_time)}")
+print(f"Data Coverage: {coverage_percentage:.2f}%\n")
+print("==========================")
